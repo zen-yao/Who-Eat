@@ -1,238 +1,207 @@
 <!doctype html>
 <html lang="zh-Hant">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>12/21 - 12/27 報伙統計表</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>報伙統計表</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 
-  </head>
-  <body class="bg-light">
+</head>
+<body class="bg-light">
 
-    <!-- 頂部導覽列 -->
-    <nav class="navbar navbar-dark bg-dark shadow-sm">
-      <div class="container">
-        <span class="navbar-brand fw-bold">🍱 12/21 - 12/27 報伙統計系統</span>
-        <button type="button" class="btn btn-outline-light btn-sm" id="navViewListBtn">
-          📋 檢視名單
-        </button>
-      </div>
-    </nav>
+  <nav class="navbar navbar-dark bg-dark shadow-sm">
+    <div class="container">
+      <span class="navbar-brand fw-bold" id="navTitle">報伙統計系統</span>
+      <button type="button" class="btn btn-outline-light btn-sm" id="navViewListBtn" disabled>檢視名單</button>
+    </div>
+  </nav>
 
-    <div class="container my-4">
-      <div class="row justify-content-center">
-        <div class="col-12 col-lg-8">
-          <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-              <h4 class="fw-bold mb-1">登記用餐需求</h4>
-              <p class="text-muted small mb-4">請輸入姓名，並勾選 12/21 至 12/27 需要用餐的時段（可複選）。</p>
+  <div class="container my-4">
+    <div class="row justify-content-center">
+      <div class="col-12 col-lg-8">
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-4">
+            <h4 class="fw-bold mb-1">登記用餐需求</h4>
+            <p class="text-muted small mb-4" id="subTitle">正在從試算表同步最新日期...</p>
 
-              <form id="mealForm">
-                <!-- 1. 姓名輸入框 -->
-                <div class="mb-4">
-                  <label for="userName" class="form-label fw-bold">您的姓名 <span class="text-danger">*</span></label>
-                  <input type="text" class="form-control form-control-lg" id="userName" placeholder="請輸入姓名（例如：王小明）" required>
-                </div>
+            <div id="loadingBox" class="text-center py-5">
+              <div class="spinner-border text-primary" role="status"></div>
+              <p class="mt-2 text-muted">正在讀取最新報伙日期，請稍候...</p>
+            </div>
 
-                <!-- 2. 快速操作按鈕 -->
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <label class="form-label fw-bold mb-0">選擇日期與餐別</label>
-                  <div>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllBtn">全部勾選</button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAllBtn">全部清除</button>
-                  </div>
-                </div>
-
-                <!-- 3. 12/21 - 12/27 每日早中晚勾選表 -->
-                <div class="table-responsive mb-4">
-                  <table class="table table-bordered table-hover align-middle text-center mb-0">
-                    <thead class="table-dark">
-                      <tr>
-                        <th style="width: 28%;">日期</th>
-                        <th style="width: 24%;">早餐</th>
-                        <th style="width: 24%;">午餐</th>
-                        <th style="width: 24%;">晚餐</th>
-                      </tr>
-                    </thead>
-                    <tbody id="mealTableBody">
-                    </tbody>
-                  </table>
-                </div>
-
-                <!-- 4. 雙按鈕區：送出按鈕 + 檢視名單按鈕 -->
-                <div class="row g-2">
-                  <div class="col-12 col-sm-7">
-                    <button type="submit" id="submitBtn" class="btn btn-primary btn-lg w-100 fw-bold">
-                      ✅ 送出報伙資料
-                    </button>
-                  </div>
-                  <div class="col-12 col-sm-5">
-                    <button type="button" id="viewListBtn" class="btn btn-success btn-lg w-100 fw-bold">
-                      📋 檢視名單
-                    </button>
-                  </div>
-                </div>
-              </form>
-
-              <!-- 送出成功提示訊息 -->
-              <div id="resultBox" class="alert alert-success mt-4 d-none">
-                <strong>登記成功！</strong> 您的報伙資料已寫入 Google 試算表。您可以點擊「檢視名單」確認。
+            <form id="mealForm" class="d-none">
+              <div class="mb-4">
+                <label for="userName" class="form-label fw-bold">您的姓名 *</label>
+                <input type="text" class="form-control form-control-lg" id="userName" placeholder="請輸入姓名" required>
               </div>
 
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <label class="form-label fw-bold mb-0">選擇日期與餐別</label>
+                <div>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="selectAllBtn">全部勾選</button>
+                  <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAllBtn">全部清除</button>
+                </div>
+              </div>
+
+              <div class="table-responsive mb-4">
+                <table class="table table-bordered table-hover align-middle text-center mb-0">
+                  <thead class="table-dark">
+                    <tr>
+                      <th style="width: 28%;">日期</th>
+                      <th style="width: 24%;">早餐</th>
+                      <th style="width: 24%;">午餐</th>
+                      <th style="width: 24%;">晚餐</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mealTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="row g-2">
+                <div class="col-12 col-sm-7">
+                  <button type="submit" id="submitBtn" class="btn btn-primary btn-lg w-100 fw-bold">送出報伙資料</button>
+                </div>
+                <div class="col-12 col-sm-5">
+                  <button type="button" id="viewListBtn" class="btn btn-success btn-lg w-100 fw-bold">檢視名單</button>
+                </div>
+              </div>
+            </form>
+
+            <div id="resultBox" class="alert alert-success mt-4 d-none">
+              登記成功！您的報伙資料已寫入 Google 試算表。
             </div>
           </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- 彈出視窗 (Modal) -->
-    <div class="modal fade" id="listModal" tabindex="-1" aria-hidden="true">
-      <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content">
-          <div class="modal-header bg-dark text-white">
-            <h5 class="modal-title fw-bold">📋 12/21 - 12/27 各餐用餐名單總覽</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-          </div>
-          <div class="modal-body" id="modalBodyContent">
-          </div>
-          <div class="modal-footer">
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉視窗</button>
-          </div>
+  <div class="modal fade" id="listModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header bg-dark text-white">
+          <h5 class="modal-title fw-bold" id="modalTitle">各餐用餐名單總覽</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="modalBodyContent"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">關閉視窗</button>
         </div>
       </div>
     </div>
+  </div>
 
-    <!-- Bootstrap 5.3.3 JS Bundle -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 
+  <script>
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbyk-yMq_Dzj3HWFUh4oCVQH2-gw-C2IFq5a96NCGaXjpRQt6gpuP2DKj3aHviZDg2nb/exec';
+    const meals = ['早餐', '午餐', '晚餐'];
+    let weekRangeStr = '';
 
-    <script>
-      // ★★★ 請把下方引號內的文字，替換成你部署的 Apps Script 網址 (/exec 結尾) ★★★
-      const scriptURL = 'https://script.google.com/macros/s/AKfycbysP6STUiBnP8K-niH0wN9Ut10SPT6vAFs6A7IpO_j_qEvVIHpyXo2WtCtBiKQkj8Te/exec';
+    window.addEventListener('DOMContentLoaded', function() {
+      fetch(scriptURL)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          const dates = data.dates;
+          weekRangeStr = dates[0].date + ' - ' + dates[dates.length - 1].date;
+          document.title = weekRangeStr + ' 報伙統計表';
+          document.getElementById('navTitle').innerText = weekRangeStr + ' 報伙統計系統';
+          document.getElementById('subTitle').innerText = '請輸入姓名，並勾選 ' + weekRangeStr + ' 需要用餐的時段。';
+          document.getElementById('modalTitle').innerText = weekRangeStr + ' 各餐用餐名單總覽';
 
-      const dates = [
-        { date: '12/21', day: '週一' },
-        { date: '12/22', day: '週二' },
-        { date: '12/23', day: '週三' },
-        { date: '12/24', day: '週四' },
-        { date: '12/25', day: '週五' },
-        { date: '12/26', day: '週六' },
-        { date: '12/27', day: '週日' }
-      ];
-      const meals = ['早餐', '午餐', '晚餐'];
+          const tbody = document.getElementById('mealTableBody');
+          tbody.innerHTML = '';
+          dates.forEach(function(item, idx) {
+            const tr = document.createElement('tr');
+            const dayTxt = item.day ? ' (' + item.day + ')' : '';
+            let cells = '<td class="fw-bold bg-light">' + item.date + dayTxt + '</td>';
+            meals.forEach(function(m) {
+              const val = item.date + m;
+              const id = 'c_' + idx + '_' + m;
+              cells += '<td><input class="form-check-input meal-cb" type="checkbox" value="' + val + '" id="' + id + '"> <label for="' + id + '">' + m + '</label></td>';
+            });
+            tr.innerHTML = cells;
+            tbody.appendChild(tr);
+          });
 
-      // 1. 動態產生 12/21 ~ 12/27 的早中晚核取方塊表格
-      const tableBody = document.getElementById('mealTableBody');
-      dates.forEach(function(item) {
-        const tr = document.createElement('tr');
-        let rowHTML = '<td class="fw-bold bg-light">' + item.date + ' <span class="text-muted small">(' + item.day + ')</span></td>';
-        
-        meals.forEach(function(meal) {
-          const val = item.date + meal;
-          const id = 'chk_' + item.date.replace('/', '') + '_' + meal;
-          rowHTML += '<td><div class="form-check d-flex justify-content-center m-0">' +
-                     '<input class="form-check-input meal-checkbox" type="checkbox" value="' + val + '" id="' + id + '" style="transform: scale(1.3); cursor: pointer;">' +
-                     '<label class="form-check-label ms-2" for="' + id + '" style="cursor: pointer;">' + meal + '</label>' +
-                     '</div></td>';
+          document.getElementById('loadingBox').classList.add('d-none');
+          document.getElementById('mealForm').classList.remove('d-none');
+          document.getElementById('navViewListBtn').disabled = false;
+        })
+        .catch(function(err) {
+          document.getElementById('loadingBox').innerHTML = '<div class="alert alert-danger">讀取失敗，請檢查 Apps Script 網址與權限。</div>';
         });
+    });
 
-        tr.innerHTML = rowHTML;
-        tableBody.appendChild(tr);
-      });
+    document.getElementById('selectAllBtn').onclick = function() {
+      document.querySelectorAll('.meal-cb').forEach(function(cb) { cb.checked = true; });
+    };
+    document.getElementById('clearAllBtn').onclick = function() {
+      document.querySelectorAll('.meal-cb').forEach(function(cb) { cb.checked = false; });
+    };
 
-      // 2. 全部勾選 / 全部清除按鈕功能
-      document.getElementById('selectAllBtn').addEventListener('click', function() {
-        document.querySelectorAll('.meal-checkbox').forEach(function(cb) { cb.checked = true; });
-      });
-      document.getElementById('clearAllBtn').addEventListener('click', function() {
-        document.querySelectorAll('.meal-checkbox').forEach(function(cb) { cb.checked = false; });
-      });
+    const form = document.getElementById('mealForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const resultBox = document.getElementById('resultBox');
 
-      // 3. 送出表單資料至 Google 試算表 (POST)
-      const mealForm = document.getElementById('mealForm');
-      const submitBtn = document.getElementById('submitBtn');
-      const resultBox = document.getElementById('resultBox');
+    form.onsubmit = function(e) {
+      e.preventDefault();
+      const name = document.getElementById('userName').value.trim();
+      const checked = document.querySelectorAll('.meal-cb:checked');
+      if (checked.length === 0) {
+        alert('請至少勾選一餐！');
+        return;
+      }
+      const selectedMeals = Array.from(checked).map(function(cb) { return cb.value; }).join(',');
+      submitBtn.disabled = true;
+      submitBtn.innerText = '傳送中...';
+      resultBox.classList.add('d-none');
 
-      mealForm.addEventListener('submit', function(event) {
-        event.preventDefault();
+      const fd = new URLSearchParams();
+      fd.append('name', name);
+      fd.append('meals', selectedMeals);
 
-        const userName = document.getElementById('userName').value.trim();
-        const checkedBoxes = document.querySelectorAll('.meal-checkbox:checked');
-        
-        if (checkedBoxes.length === 0) {
-          alert('請至少勾選一餐再送出喔！');
-          return;
-        }
-
-        const selectedMeals = Array.from(checkedBoxes).map(function(cb) { return cb.value; }).join(',');
-
-        submitBtn.disabled = true;
-        submitBtn.innerText = '⏳ 資料傳送中...';
-        resultBox.classList.add('d-none');
-
-        const formData = new URLSearchParams();
-        formData.append('name', userName);
-        formData.append('meals', selectedMeals);
-
-        fetch(scriptURL, {
-          method: 'POST',
-          body: formData
-        })
-        .then(function(response) {
+      fetch(scriptURL, { method: 'POST', body: fd })
+        .then(function() {
           resultBox.classList.remove('d-none');
-          mealForm.reset();
+          form.reset();
         })
-        .catch(function(error) {
-          alert('傳送失敗，請確認 Apps Script 網址是否正確，以及部署權限是否設為「所有人」！');
-          console.error('Error:', error);
-        })
+        .catch(function() { alert('傳送失敗！'); })
         .finally(function() {
           submitBtn.disabled = false;
-          submitBtn.innerText = '✅ 送出報伙資料';
+          submitBtn.innerText = '送出報伙資料';
         });
-      });
+    };
 
-      // 4. 點擊「檢視名單」開啟彈出視窗並抓取最新統計 (GET)
-      const listModal = new bootstrap.Modal(document.getElementById('listModal'));
-      const modalBody = document.getElementById('modalBodyContent');
+    const listModal = new bootstrap.Modal(document.getElementById('listModal'));
+    const modalBody = document.getElementById('modalBodyContent');
 
-      function openAndLoadList() {
-        modalBody.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 text-muted">正在從 Google 試算表讀取最新名單...</p></div>';
-        listModal.show();
-
-        fetch(scriptURL)
-          .then(function(response) { return response.json(); })
-          .then(function(summaryData) {
-            let html = '<div class="row g-3">';
-            
-            dates.forEach(function(item) {
-              html += '<div class="col-12"><div class="card border-secondary"><div class="card-header bg-light fw-bold">📅 ' + item.date + ' (' + item.day + ')</div><div class="card-body py-2"><ul class="list-group list-group-flush">';
-
-              meals.forEach(function(meal) {
-                const key = item.date + meal;
-                const names = summaryData[key] || [];
-                const count = names.length;
-                const nameText = count > 0 
-                  ? names.map(function(n) { return '<span class="badge bg-primary me-1">' + n + '</span>'; }).join('') 
-                  : '<span class="text-muted small">無人登記</span>';
-
-                html += '<li class="list-group-item d-flex justify-content-between align-items-center px-0"><div><strong class="me-2">' + meal + '：</strong>' + nameText + '</div><span class="badge bg-dark rounded-pill">共 ' + count + ' 人</span></li>';
-              });
-
-              html += '</ul></div></div></div>';
+    function openList() {
+      modalBody.innerHTML = '<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>';
+      listModal.show();
+      fetch(scriptURL)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          let html = '';
+          data.dates.forEach(function(item) {
+            const dayTxt = item.day ? ' (' + item.day + ')' : '';
+            html += '<div class="card mb-3"><div class="card-header fw-bold">' + item.date + dayTxt + '</div><ul class="list-group list-group-flush">';
+            meals.forEach(function(m) {
+              const names = data.summary[item.date + m] || [];
+              const badges = names.length > 0 ? names.map(function(n) { return '<span class="badge bg-primary me-1">' + n + '</span>'; }).join('') : '<span class="text-muted small">無人登記</span>';
+              html += '<li class="list-group-item d-flex justify-content-between align-items-center"><div><strong>' + m + '：</strong>' + badges + '</div><span class="badge bg-dark">共 ' + names.length + ' 人</span></li>';
             });
-
-            html += '</div>';
-            modalBody.innerHTML = html;
-          })
-          .catch(function(error) {
-            modalBody.innerHTML = '<div class="alert alert-danger">讀取名單失敗！請確認 Apps Script 是否已部署為「所有人」皆可存取。</div>';
-            console.error('Error:', error);
+            html += '</ul></div>';
           });
-      }
+          modalBody.innerHTML = html;
+        })
+        .catch(function() {
+          modalBody.innerHTML = '<div class="alert alert-danger">讀取名單失敗！</div>';
+        });
+    }
 
-      document.getElementById('viewListBtn').addEventListener('click', openAndLoadList);
-      document.getElementById('navViewListBtn').addEventListener('click', openAndLoadList);
-    </script>
-  </body>
+    document.getElementById('viewListBtn').onclick = openList;
+    document.getElementById('navViewListBtn').onclick = openList;
+  </script>
+</body>
 </html>
